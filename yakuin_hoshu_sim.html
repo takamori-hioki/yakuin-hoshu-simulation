@@ -1132,3 +1132,127 @@
   render();
 })();
 </script>
+<!-- ADMIN-LINK-START -->
+<!-- 管理者用の計算過程画面へのリンクと、入力内容の受け渡し。
+     顧客に配布するときはこのブロックごと削除してください。 -->
+<a href="管理者用_計算過程.html" target="_blank" rel="noopener" class="admin-jump" title="いまの入力のまま、計算過程と適用条文を別タブで開きます">計算過程（管理者用）</a>
+<style>
+.admin-jump{position:fixed;right:12px;bottom:12px;z-index:99999;
+  font-family:"Yu Mincho","YuMincho","BIZ UDPMincho","Hiragino Mincho ProN","MS PMincho",serif;
+  font-size:11.5px;line-height:1.4;letter-spacing:.04em;color:#86847d;
+  background:rgba(255,255,255,.94);border:1px solid #dbd8d1;border-radius:2px;
+  padding:4px 10px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.admin-jump:hover{color:#8b2131;border-color:#8b2131;background:#fff}
+@media print{.admin-jump{display:none !important}}
+</style>
+<script>
+/* 入力内容を管理者画面へ渡す。画面の見え方・計算には影響しません。 */
+(function () {
+  function folder() {
+    var p = decodeURIComponent(location.pathname).replace(/\\/g, "/").split("/");
+    return p[p.length - 2] || "";
+  }
+  var KEY = "admin-input:" + folder();
+  function snap() {
+    var dom = {}, radio = {}, dyn = [];
+    var list = document.querySelectorAll("input,select,textarea");
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el.type === "radio") { if (el.checked && el.name) radio[el.name] = el.value; continue; }
+      var k = el.id || el.name;
+      if (!k) {
+        /* 顧客画面が動的に増やした行（大規模修繕・既存借入など）。data-i と data-k で位置がわかる */
+        var ds = el.dataset || {};
+        if (ds.k) dyn.push({ i: ds.i, k: ds.k, v: (el.type === "checkbox") ? !!el.checked : el.value });
+        continue;
+      }
+      dom[k] = (el.type === "checkbox") ? !!el.checked : el.value;
+    }
+    /* 顧客画面が内部に持っている状態も渡す（画面に出ない入力・動的に増える行のため）。
+       同じページ内の別スクリプトなので、宣言された変数をそのまま参照できる。
+       その変数が無い画面では ReferenceError になるため、1つずつ握りつぶす。 */
+    var vars = {};
+    function grab(name, get) {
+      try { var v = get(); if (v && typeof v === "object") vars[name] = JSON.parse(JSON.stringify(v)); } catch (e) {}
+    }
+    grab("state", function () { return state; });
+    grab("S", function () { return S; });
+    grab("M", function () { return M; });
+    grab("loans", function () { return loans; });
+    grab("repairRows", function () { return repairRows; });
+    grab("officersRows", function () { return officersRows; });
+    grab("parcels", function () { return parcels; });
+    grab("answers", function () { return answers; });
+    var ls = {};
+    try {
+      for (var j = 0; j < localStorage.length; j++) {
+        var lk = localStorage.key(j);
+        if (lk && lk.slice(0, 12) !== "admin-input:") ls[lk] = localStorage.getItem(lk);
+      }
+    } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), dom: dom, radio: radio, ls: ls, vars: vars, dyn: dyn })); } catch (e) {}
+  }
+  var t = null;
+  function later() { clearTimeout(t); t = setTimeout(snap, 250); }
+  document.addEventListener("input", later, true);
+  document.addEventListener("change", later, true);
+  /* ボタンで選ぶ画面（仕訳判定・社用車など）にも追随するため、クリックでも取り直す */
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest(".admin-jump") : null;
+    if (a) snap(); else later();
+  }, true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(snap, 300); });
+  else setTimeout(snap, 300);
+})();
+</script>
+<!-- ADMIN-LINK-END -->
+
+
+
+
+<!-- HP様式 -->
+<style id="hp-theme">
+/* HP（hiokitax.com）にそろえた画面の様式。正本は 事務所経営/03_業務管理/HP様式/hp-theme.js。印刷には効かない */
+@media screen {
+:root:root:root:not([data-theme="dark"]) {
+  --bg-page: #f2eee3;
+  --surface-1: #fbfaf7;
+  --surface-2: #f6f3ec;
+  --text-primary: #2e3330;
+  --text-secondary: #4f4c46;
+  --text-muted: #6e6a62;
+  --border: #d8d2c4;
+  --border-strong: #8c8678;
+  --accent: #0e3f3a;
+  --accent-soft: rgba(0, 95, 96, .07);
+  --focus: #005f60;
+  --chart-surface: #fbfaf7;
+  --grid: #e5e0d4;
+  --axis: #8c8678;
+  --shadow: none;
+  color-scheme: light;
+}
+:root:root:root:not([data-theme="dark"]) body {
+  background-color: #f2eee3;
+  background-image:
+    linear-gradient(rgba(0, 95, 96, .11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 95, 96, .11) 1px, transparent 1px),
+    linear-gradient(rgba(0, 95, 96, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 95, 96, .05) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-attachment: fixed;
+  color: #2e3330;
+  font-family: "Noto Sans JP", "Yu Gothic Medium", "游ゴシック Medium", "Yu Gothic", "游ゴシック", YuGothic, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+}
+:root:root:root:not([data-theme="dark"]) :is(h1, h2, h3) { font-family: "Shippori Mincho", "Yu Mincho", "游明朝", YuMincho, "Hiragino Mincho ProN", serif; font-weight: 600; letter-spacing: .04em; }
+:root:root:root:not([data-theme="dark"]) *:not([class*="dot"]):not([class*="avatar"]):not([class*="spin"]):not([class*="knob"]) { border-radius: 0 !important; }
+:root:root:root:not([data-theme="dark"]) input, :root:root:root:not([data-theme="dark"]) progress { accent-color: #0e3f3a; }
+:root:root:root:not([data-theme="dark"]) :focus-visible { outline-color: #005f60; }
+:root:root:root:not([data-theme="dark"]) ::selection { background: rgba(198, 161, 91, .35); }
+/* 臙脂を「注意・不可・マイナス」の意味で使っている所は赤みを残す */
+:root:root:root:not([data-theme="dark"]) :is(.ng, .lv-ng, .b-ng, .g-ng, .warn, .alert, .minus, .neg, .danger, .err, .error) {
+  --seal: #a8323f; --seal-soft: #f7eeee;
+}
+}
+</style>
+<!-- /HP様式 -->
