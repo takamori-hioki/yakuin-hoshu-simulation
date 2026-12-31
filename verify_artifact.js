@@ -2,7 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const { simulate: refSimulate } = require('./calc_reference');
 
-const html = fs.readFileSync(path.join(__dirname, 'yakuin_hoshu_sim.html'), 'utf8');
+// 改行コード（CRLF/LF）に関係なく目印を探せるよう、LFにそろえてから読む
+const html = fs.readFileSync(path.join(__dirname, 'yakuin_hoshu_sim.html'), 'utf8').replace(/\r\n/g, '\n');
 
 // Extract the calc engine block from the artifact's <script> (tables through simulate function)
 const startMarker = '// 計算エンジン';

@@ -1,7 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const html = fs.readFileSync(path.join(__dirname, 'yakuin_hoshu_sim.html'), 'utf8');
+// 改行コード（CRLF/LF）に関係なく目印を探せるよう、LFにそろえてから読む
+const html = fs.readFileSync(path.join(__dirname, 'yakuin_hoshu_sim.html'), 'utf8').replace(/\r\n/g, '\n');
 
 const startMarker = '// 計算エンジン';
 const endMarker = '// ============================================================\n  // officer card DOM';

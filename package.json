@@ -1,0 +1,12 @@
+{
+  "name": "yakuin-hoshu-simulation-verify",
+  "private": true,
+  "description": "役員報酬シミュレーションの点検スクリプト用（Excel版の数式をHyperFormulaで再計算して照合する）",
+  "scripts": {
+    "verify": "node verify_reform2026.js && node verify_tokuteishinzoku.js && node verify_artifact.js && node verify_multi_officer.js && node verify_haigu_xlsx.js && node verify_multi_xlsx.js && node verify_tokuteishinzoku_xlsx.js"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0",
+    "hyperformula": "^3.5.0"
+  }
+}
